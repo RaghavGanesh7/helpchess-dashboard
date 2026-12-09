@@ -47,7 +47,11 @@ function LoginForm() {
       const { user }: { user: SessionUser } = await res.json()
       setUser(user)
 
-      const from = searchParams.get('from') || '/tasks'
+      // Only follow same-origin relative paths to avoid an open redirect
+      // (e.g. ?from=https://evil.example or ?from=//evil.example).
+      const fromParam = searchParams.get('from')
+      const from =
+        fromParam && /^\/(?![/\\])/.test(fromParam) ? fromParam : '/tasks'
       router.push(from)
     } catch {
       notifications.show({ color: 'red', title: 'Error', message: 'Something went wrong' })
